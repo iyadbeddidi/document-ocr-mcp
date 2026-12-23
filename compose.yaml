@@ -1,0 +1,17 @@
+services:
+  gateway:
+    build: .
+    environment:
+      RUNPOD_ENDPOINT_ID: ${RUNPOD_ENDPOINT_ID:?}
+      RUNPOD_API_KEY: ${RUNPOD_API_KEY:?}
+    restart: unless-stopped
+  proxy:
+    image: caddy:2
+    environment:
+      DOMAIN: ${DOMAIN:?}
+      MCP_TOKEN: ${MCP_TOKEN:?}
+    ports: ["80:80", "443:443"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "certs:/data"]
+    restart: unless-stopped
+volumes:
+  certs:
