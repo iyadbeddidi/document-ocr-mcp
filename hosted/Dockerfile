@@ -7,4 +7,6 @@ RUN pip install --no-cache-dir 'mcp==1.30.0' 'Pillow>=12,<13'
 COPY app.py recognition.py ./
 ENV OMP_THREAD_LIMIT=1 PYTHONDONTWRITEBYTECODE=1
 USER 65534:65534
+COPY smoke_test.py ./
+RUN python smoke_test.py --start-server
 CMD ["python", "app.py"]

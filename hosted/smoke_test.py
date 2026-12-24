@@ -3,6 +3,10 @@ import asyncio
 import base64
 import io
 import os
+import secrets
+import subprocess
+import sys
+import time
 
 import httpx
 from mcp import ClientSession
@@ -48,4 +52,25 @@ async def main():
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    if "--start-server" in sys.argv:
+        os.environ["OCR_TOKEN"] = secrets.token_hex(32)
+        server = subprocess.Popen([sys.executable, "app.py"])
+        try:
+            with httpx.Client(timeout=1, trust_env=False) as client:
+                for _ in range(60):
+                    if server.poll() is not None:
+                        raise RuntimeError("Server exited during startup")
+                    try:
+                        if client.get("http://127.0.0.1:10000/health").is_success:
+                            break
+                    except httpx.ConnectError:
+                        pass
+                    time.sleep(0.25)
+                else:
+                    raise RuntimeError("Server startup timed out")
+            asyncio.run(main())
+        finally:
+            server.terminate()
+            server.wait(timeout=10)
+    else:
+        asyncio.run(main())
