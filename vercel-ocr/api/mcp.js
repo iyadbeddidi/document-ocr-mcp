@@ -51,7 +51,8 @@ const handler = createMcpHandler((server) => {
   server.registerTool(
     "read_document",
     {
-      description: "OCR an uploaded image or PDF using CPU. Send standard base64 contents. PDF calls handle up to five pages. Supported languages: eng, fra, ara.",
+      title: "Read Document",
+      description: "Extract text from an image or PDF up to 3 MiB. Each PDF call handles up to five pages. Supports English, French, and Arabic. Send the file contents as standard base64.",
       inputSchema: z.object({
         file_b64: z.string(),
         language: z.enum(["eng", "fra", "ara"]).default("eng"),
@@ -64,6 +65,17 @@ const handler = createMcpHandler((server) => {
       return { content: [{ type: "text", text: JSON.stringify(result) }] };
     },
   );
-}, { verboseLogs: false });
+}, {
+  serverInfo: {
+    name: "IYAD OCR",
+    version: "1.0.0",
+    icons: [{
+      src: "https://document-ocr-mcp-me-a7b5.vercel.app/icon.png",
+      mimeType: "image/png",
+      sizes: ["1024x1024"],
+    }],
+  },
+  verboseLogs: false,
+});
 
 export default { fetch: handler };
