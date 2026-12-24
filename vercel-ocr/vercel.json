@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
-    "api/mcp.js": {
+    "api/*.js": {
       "maxDuration": 300,
       "includeFiles": "node_modules/tesseract.js-core/*.wasm"
     }

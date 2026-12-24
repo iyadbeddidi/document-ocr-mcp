@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IYAD OCR · Read a document</title>
+<style>
+body{max-width:42rem;margin:6vh auto;padding:1rem;font:1rem/1.5 system-ui;color:#122043;background:#fafbf9}
+label,textarea{display:block;margin:1rem 0}button,select,input{font:inherit}
+button{padding:.5rem 1rem}textarea{width:100%;min-height:15rem}
+</style>
+<main><img src="/icon.png" alt="" width="64" height="64"><h1>IYAD OCR</h1>
+<p>Upload a PDF or image up to 3 MiB for OCR on the server. Copy the text into your agent.</p>
+<form id="upload"><label>Document <input name="document" type="file" accept="application/pdf,image/*" required></label>
+<label>Language <select name="language"><option value="eng">English</option><option value="fra">French</option><option value="ara">Arabic</option></select></label>
+<button>Extract text</button></form>
+<p id="status" role="status"></p><label>Extracted text<textarea readonly id="result"></textarea></label></main>
+<script>
+const form = document.querySelector("form");
+const statusLine = document.querySelector("#status");
+const result = document.querySelector("#result");
+form.onsubmit = async event => {
+  event.preventDefault();
+  const file = form.elements.document.files[0];
+  result.value = "";
+  if (file.size > 3 * 1024 * 1024) { statusLine.textContent = "Maximum upload is 3 MiB."; return; }
+  const language = form.elements.language.value;
+  form.querySelector("button").disabled = true;
+  try {
+    let page = 1;
+    do {
+      statusLine.textContent = "Reading from page " + page + "…";
+      const response = await fetch("/api/ocr?language=" + language + "&start_page=" + page, { method: "POST", body: file });
+      if (!response.headers.get("content-type")?.includes("application/json")) throw new Error("The upload service is unavailable.");
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "OCR failed.");
+      result.value += data.pages.map(item => item.text).join("\n\n");
+      page = data.next_page;
+      if (page) result.value += "\n\n";
+    } while (page);
+    statusLine.textContent = "Done. Select and copy the extracted text.";
+  } catch (err) { statusLine.textContent = err.message; }
+  finally { form.querySelector("button").disabled = false; }
+};
+</script></html>

@@ -1,4 +1,4 @@
-# Document OCR MCP
+# IYAD OCR MCP
 
 Hosted MCP endpoint: `https://document-ocr-mcp-me-a7b5.vercel.app/api/mcp`
 
@@ -37,3 +37,13 @@ Example tool input:
 The endpoint is public and does not require Vercel Authentication. Anyone with the URL can call OCR, so public requests can use the project's Vercel Hobby quota.
 
 Requests are processed in memory; the app does not save uploaded files. The Vercel Hobby deployment is subject to Vercel's free plan limits.
+
+## Clients and file access
+
+Use `read_attachment` for ChatGPT attachments. For clients that can read files and call HTTP, POST the original binary contents to `/api/ocr`. For example, from PowerShell:
+
+```powershell
+curl.exe --fail-with-body --data-binary "@newspaper.jpg" -H "Content-Type: application/octet-stream" "https://document-ocr-mcp-me-a7b5.vercel.app/api/ocr?language=eng"
+```
+
+The response contains `page_count`, `pages`, and `next_page`. For a longer PDF, resend the same file with `start_page` set to the cursor. MCP clients can also call `read_document` with base64 generated directly from file bytes. If the agent has no access to the original bytes, open [the upload page](https://document-ocr-mcp-me-a7b5.vercel.app/upload.html), select the original file, then copy the returned text into the chat.
