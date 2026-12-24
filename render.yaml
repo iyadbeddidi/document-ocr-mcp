@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: document-ocr-mcp
+    runtime: docker
+    plan: free
+    dockerfilePath: ./hosted/Dockerfile
+    dockerContext: ./hosted
+    healthCheckPath: /health
+    autoDeployTrigger: off
+    envVars:
+      - key: OCR_TOKEN
+        generateValue: true

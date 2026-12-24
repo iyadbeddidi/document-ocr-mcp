@@ -1,4 +1,18 @@
-# Run Unlimited-OCR as an independent MCP service
+# OCR for MCP agents
+
+## Hosted CPU OCR on Render Free
+
+Deploy the included Render Blueprint from this repository using the branch containing `render.yaml`. Confirm the Free plan. Render generates a secret named `OCR_TOKEN`. When the service is live, get its HTTPS URL and retrieve that secret from the service's Environment settings. Free services sleep after inactivity and may need about a minute to wake up. See [Render Free limits](https://render.com/docs/free).
+
+Configure your agent for Streamable HTTP at `https://YOUR-SERVICE.onrender.com/mcp` with an `Authorization: Bearer <OCR_TOKEN>` header. Use a client secret store. For Codex on Windows, set `OCR_TOKEN` in the environment of the Codex process and run:
+
+```powershell
+codex mcp add hosted-ocr --url "https://YOUR-SERVICE.onrender.com/mcp" --bearer-token-env-var OCR_TOKEN
+```
+
+The tool `read_document` takes `file_b64` (standard base64), optional `language` (default `eng+fra`, Arabic `ara`), and optional 1-based `start_page` and `end_page`. The client must be able to read and encode the user's attachment. One call accepts up to 4 MiB and five PDF pages. Follow `next_page` for the rest. Supported images are single-frame PNG, JPEG, BMP, WebP and TIFF up to 12 megapixels. Office documents can be exported to PDF. A shared bearer token is intended for trusted clients. Uploaded content is processed on Render and temporary files are removed when each call finishes.
+
+## GPU-backed RunPod setup
 
 This guide assumes Bash, Docker with Buildx and Compose, Python 3.12 with venv, a container registry such as Docker Hub, and a funded RunPod account. For remote access add a small Linux VM with a public IP and a DNS name. Only RunPod needs a GPU. Start with a private test document containing a known phrase and two numbered pages.
 

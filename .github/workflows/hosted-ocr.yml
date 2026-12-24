@@ -1,0 +1,20 @@
+name: Hosted OCR smoke test
+on:
+  push:
+    paths: ['hosted/**', 'render.yaml', '.github/workflows/hosted-ocr.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t hosted-ocr hosted
+      - name: Exercise the production container
+        run: |
+          export OCR_TOKEN="$(openssl rand -hex 32)"
+          docker run -d --name hosted-ocr --memory 512m -e OCR_TOKEN -p 127.0.0.1:10000:10000 hosted-ocr
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:10000/health
+          docker exec -i hosted-ocr python - < hosted/smoke_test.py
