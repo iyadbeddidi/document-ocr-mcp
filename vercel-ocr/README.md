@@ -34,4 +34,6 @@ Example tool input:
 
 `end_page` is optional. For PDFs with more than five pages, make another call with `start_page` set to the previous response's `next_page`.
 
-This is a public endpoint without authentication so any compatible agent can connect. Requests are processed in memory; the app does not save uploaded files. The Vercel Hobby deployment is subject to Vercel's free plan limits.
+The endpoint is public and does not require Vercel Authentication. Anyone with the URL can call OCR, so public requests can use the project's Vercel Hobby quota.
+
+Requests are processed in memory; the app does not save uploaded files. The Vercel Hobby deployment is subject to Vercel's free plan limits.

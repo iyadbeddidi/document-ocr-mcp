@@ -52,18 +52,18 @@ const handler = createMcpHandler((server) => {
     "read_document",
     {
       description: "OCR an uploaded image or PDF using CPU. Send standard base64 contents. PDF calls handle up to five pages. Supported languages: eng, fra, ara.",
-      inputSchema: {
+      inputSchema: z.object({
         file_b64: z.string(),
         language: z.enum(["eng", "fra", "ara"]).default("eng"),
         start_page: z.number().int().min(1).default(1),
         end_page: z.number().int().min(1).optional(),
-      },
+      }),
     },
     async (args) => {
       const result = await readDocument(args);
       return { content: [{ type: "text", text: JSON.stringify(result) }] };
     },
   );
-}, { maxDuration: 300, verboseLogs: false });
+}, { verboseLogs: false });
 
-export { handler as GET, handler as POST };
+export default { fetch: handler };
